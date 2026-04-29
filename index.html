@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Cold Email Engine — Live Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+         background: #0d1117; color: #e2e8f0; min-height: 100vh; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #161b27 0%, #0d1117 100%);
+             border-bottom: 1px solid #21262d; padding: 40px 48px 36px; }
+  .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .header h1 { font-size: 26px; font-weight: 700; color: #fff; }
+  .live-badge { background: #10b981; color: #fff; font-size: 11px; font-weight: 700;
+                padding: 4px 10px; border-radius: 20px; letter-spacing: 0.3px; }
+  .header-sub { color: #8b949e; font-size: 14px; }
+  .header-sub strong { color: #10b981; }
+
+  /* Flow diagram */
+  .flow { display: flex; align-items: center; padding: 28px 48px;
+          background: #161b27; border-bottom: 1px solid #21262d;
+          overflow-x: auto; gap: 0; }
+  .step { text-align: center; min-width: 110px; }
+  .step-icon { width: 44px; height: 44px; border-radius: 10px;
+               display: flex; align-items: center; justify-content: center;
+               font-size: 18px; margin: 0 auto 8px; }
+  .step-label { font-size: 10px; color: #6e7681; text-transform: uppercase;
+                letter-spacing: 0.8px; margin-bottom: 3px; }
+  .step-name { font-size: 13px; font-weight: 600; color: #c9d1d9; }
+  .step-cost { font-size: 10px; color: #10b981; margin-top: 2px; }
+  .arrow { color: #30363d; font-size: 18px; padding: 0 6px; margin-top: -18px; }
+  .ic-apollo { background: rgba(99,102,241,0.15); }
+  .ic-dfs    { background: rgba(16,185,129,0.12); }
+  .ic-claude { background: rgba(168,85,247,0.12); }
+  .ic-inst   { background: rgba(251,146,60,0.12); }
+
+  /* Main content */
+  .main { padding: 36px 48px 48px; max-width: 900px; }
+  .section-title { font-size: 15px; font-weight: 600; color: #8b949e;
+                   text-transform: uppercase; letter-spacing: 0.8px;
+                   margin-bottom: 20px; }
+
+  /* Result cards */
+  .cards { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
+  .card { background: #161b27; border: 1px solid #21262d; border-radius: 10px;
+          padding: 22px 24px; }
+  .card-head { display: flex; justify-content: space-between;
+               align-items: flex-start; margin-bottom: 14px; }
+  .co-name { font-size: 16px; font-weight: 600; color: #f0f6fc; }
+  .co-meta { font-size: 12px; color: #6e7681; margin-top: 2px; }
+  .src-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.4px;
+             padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+  .src-live { background: rgba(16,185,129,0.12); color: #10b981;
+              border: 1px solid rgba(16,185,129,0.25); }
+  .src-mock { background: rgba(99,102,241,0.12); color: #818cf8;
+              border: 1px solid rgba(99,102,241,0.25); }
+
+  .metrics { display: flex; gap: 28px; margin-bottom: 16px; flex-wrap: wrap; }
+  .metric-label { font-size: 10px; color: #6e7681; text-transform: uppercase;
+                  letter-spacing: 0.5px; margin-bottom: 3px; }
+  .metric-val { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+  .kw { color: #58a6ff; font-weight: 500; font-size: 13px; }
+  .trend-up   { color: #10b981; font-size: 11px; margin-left: 4px; }
+  .trend-down { color: #f87171; font-size: 11px; margin-left: 4px; }
+
+  .snippet-box { background: #0d1117; border: 1px solid #21262d;
+                 border-left: 3px solid #7c3aed; border-radius: 8px;
+                 padding: 14px 16px; }
+  .snippet-label { font-size: 10px; color: #6e7681; text-transform: uppercase;
+                   letter-spacing: 0.8px; margin-bottom: 7px; }
+  .snippet-text { font-size: 14px; color: #d2a8ff; line-height: 1.55;
+                  font-style: italic; }
+
+  /* Cost comparison */
+  .cost-section { background: #161b27; border: 1px solid #21262d;
+                  border-radius: 10px; padding: 24px; }
+  .cost-title { font-size: 15px; font-weight: 600; color: #f0f6fc;
+                margin-bottom: 18px; }
+  .cost-compare { display: flex; gap: 14px; }
+  .cost-box { flex: 1; border-radius: 8px; padding: 18px; text-align: center; }
+  .cost-this { background: rgba(16,185,129,0.08);
+               border: 1px solid rgba(16,185,129,0.3); }
+  .cost-clay { background: rgba(248,113,113,0.08);
+               border: 1px solid rgba(248,113,113,0.25); }
+  .cost-box-label { font-size: 11px; color: #6e7681; margin-bottom: 6px;
+                    text-transform: uppercase; letter-spacing: 0.5px; }
+  .cost-amount { font-size: 32px; font-weight: 700; }
+  .amount-green { color: #10b981; }
+  .amount-red   { color: #f87171; }
+  .cost-detail  { font-size: 11px; color: #6e7681; margin-top: 6px;
+                  line-height: 1.5; }
+
+  /* Footer */
+  .footer { padding: 20px 48px; border-top: 1px solid #21262d;
+            color: #6e7681; font-size: 11px;
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 680px) {
+    .header, .main, .flow, .footer { padding-left: 20px; padding-right: 20px; }
+    .metrics { gap: 16px; }
+    .cost-compare { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>SEO Cold Email Personalization Engine</h1>
+    <span class="live-badge">LIVE DEMO</span>
+  </div>
+  <p class="header-sub">
+    DataForSEO enrichment &rarr; Claude Haiku snippets &rarr; Instantly API push &nbsp;&middot;&nbsp;
+    <strong>$13/month at 1,000 prospects</strong> &nbsp;vs.&nbsp; Clay+Semrush at $999/month
+  </p>
+</div>
+
+<div class="flow">
+  <div class="step">
+    <div class="step-icon ic-apollo">📋</div>
+    <div class="step-label">Input</div>
+    <div class="step-name">Apollo CSV</div>
+    <div class="step-cost">Already paying</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="step-icon ic-dfs">📊</div>
+    <div class="step-label">Enrichment</div>
+    <div class="step-name">DataForSEO</div>
+    <div class="step-cost">~$0.01/prospect</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="step-icon ic-claude">🤖</div>
+    <div class="step-label">AI Snippet</div>
+    <div class="step-name">Claude Haiku</div>
+    <div class="step-cost">&lt;$0.001/prospect</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="step">
+    <div class="step-icon ic-inst">📧</div>
+    <div class="step-label">Sequence Push</div>
+    <div class="step-name">Instantly API</div>
+    <div class="step-cost">Already paying</div>
+  </div>
+</div>
+
+<div class="main">
+  <p class="section-title">5 Prospects Processed — 0.6s · Mock SEO data · Example Claude Haiku snippets</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="co-name">Bench Accounting</div>
+          <div class="co-meta">bench.co &nbsp;·&nbsp; Accounting SaaS</div>
+        </div>
+        <span class="src-tag src-mock">Mock SEO Data</span>
+      </div>
+      <div class="metrics">
+        <div>
+          <div class="metric-label">Top Keyword</div>
+          <div class="metric-val"><span class="kw">"online bookkeeping for small business"</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Ranking</div>
+          <div class="metric-val">#4<span class="trend-up">↑ from #7</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Est. Monthly Traffic</div>
+          <div class="metric-val">14,200 visits</div>
+        </div>
+      </div>
+      <div class="snippet-box">
+        <div class="snippet-label">Generated Opener &nbsp;·&nbsp; Claude Haiku</div>
+        <div class="snippet-text">Climbing from #7 to #4 for 'online bookkeeping for small business' is solid progress — are you doubling down on that or shifting budget to other acquisition channels?</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="co-name">Wistia</div>
+          <div class="co-meta">wistia.com &nbsp;·&nbsp; Video Marketing SaaS</div>
+        </div>
+        <span class="src-tag src-mock">Mock SEO Data</span>
+      </div>
+      <div class="metrics">
+        <div>
+          <div class="metric-label">Top Keyword</div>
+          <div class="metric-val"><span class="kw">"video hosting for business"</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Ranking</div>
+          <div class="metric-val">#2<span class="trend-up">↑ from #5</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Est. Monthly Traffic</div>
+          <div class="metric-val">9,800 visits</div>
+        </div>
+      </div>
+      <div class="snippet-box">
+        <div class="snippet-label">Generated Opener &nbsp;·&nbsp; Claude Haiku</div>
+        <div class="snippet-text">Climbing from #5 to #2 for 'video hosting for business' in 90 days — is that organic momentum translating to pipeline, or mostly top-of-funnel traffic?</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="co-name">Grasshopper</div>
+          <div class="co-meta">grasshopper.com &nbsp;·&nbsp; Business Phone SaaS</div>
+        </div>
+        <span class="src-tag src-mock">Mock SEO Data</span>
+      </div>
+      <div class="metrics">
+        <div>
+          <div class="metric-label">Top Keyword</div>
+          <div class="metric-val"><span class="kw">"virtual phone system for small business"</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Ranking</div>
+          <div class="metric-val">#3</div>
+        </div>
+        <div>
+          <div class="metric-label">Est. Monthly Traffic</div>
+          <div class="metric-val">7,100 visits</div>
+        </div>
+      </div>
+      <div class="snippet-box">
+        <div class="snippet-label">Generated Opener &nbsp;·&nbsp; Claude Haiku</div>
+        <div class="snippet-text">Holding steady at #3 for 'virtual phone system for small business' while the top two spots rotate monthly — are you actively defending that ranking?</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="co-name">Copper CRM</div>
+          <div class="co-meta">copper.com &nbsp;·&nbsp; CRM Software</div>
+        </div>
+        <span class="src-tag src-mock">Mock SEO Data</span>
+      </div>
+      <div class="metrics">
+        <div>
+          <div class="metric-label">Top Keyword</div>
+          <div class="metric-val"><span class="kw">"crm for google workspace"</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Ranking</div>
+          <div class="metric-val">#1<span class="trend-up">↑ from #4</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Est. Monthly Traffic</div>
+          <div class="metric-val">4,900 visits</div>
+        </div>
+      </div>
+      <div class="snippet-box">
+        <div class="snippet-label">Generated Opener &nbsp;·&nbsp; Claude Haiku</div>
+        <div class="snippet-text">Jumping to #1 for 'crm for google workspace' from #4 is a real niche play — is that converting, or mostly informational traffic that bounces?</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="co-name">Gusto</div>
+          <div class="co-meta">gusto.com &nbsp;·&nbsp; Payroll & HR SaaS</div>
+        </div>
+        <span class="src-tag src-mock">Mock SEO Data</span>
+      </div>
+      <div class="metrics">
+        <div>
+          <div class="metric-label">Top Keyword</div>
+          <div class="metric-val"><span class="kw">"payroll software for small business"</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Ranking</div>
+          <div class="metric-val">#5<span class="trend-down">↓ from #3</span></div>
+        </div>
+        <div>
+          <div class="metric-label">Est. Monthly Traffic</div>
+          <div class="metric-val">28,400 visits</div>
+        </div>
+      </div>
+      <div class="snippet-box">
+        <div class="snippet-label">Generated Opener &nbsp;·&nbsp; Claude Haiku</div>
+        <div class="snippet-text">Sliding from #3 to #5 for 'payroll software for small business' while that keyword keeps growing — is reclaiming that a current priority?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cost-section">
+    <div class="cost-title">Cost at 1,000 Prospects/Month</div>
+    <div class="cost-compare">
+      <div class="cost-box cost-this">
+        <div class="cost-box-label">This Stack</div>
+        <div class="cost-amount amount-green">$13</div>
+        <div class="cost-detail">
+          DataForSEO ~$12<br>
+          Claude Haiku &lt;$1<br>
+          Make.com $10/mo flat
+        </div>
+      </div>
+      <div class="cost-box cost-clay">
+        <div class="cost-box-label">Clay Pro + Semrush API</div>
+        <div class="cost-amount amount-red">$999+</div>
+        <div class="cost-detail">
+          Clay Pro $800/mo<br>
+          Semrush API $199/mo<br>
+          Same output, 75× the cost
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Generated 2026-04-29 17:07 UTC &nbsp;·&nbsp; Stack: DataForSEO + claude-haiku-4-5-20251001 + Instantly API</span>
+  <span>Runtime 0.6s &nbsp;·&nbsp; Mock SEO data · Example Claude Haiku snippets</span>
+</div>
+
+</body>
+</html>
